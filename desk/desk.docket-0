@@ -1,0 +1,10 @@
+:~  title+'Sigil Maker'
+    info+'Make sigils for any ship: cut the shapes, lines or plate clean through, and put your own picture behind them.'
+    color+0x1d.1240
+    image+'https://raw.githubusercontent.com/nosfyl/sigil-maker/main/desk/web/icon.png'
+    version+[0 1 0]
+    website+'https://github.com/nosfyl/sigil-maker'
+    license+'MIT'
+    base+'sigil-maker'
+    site+/apps/sigil-maker
+==

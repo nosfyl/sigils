@@ -1,0 +1,91 @@
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; src: url(/apps/sigil-maker/fonts/jetbrains) format("woff2"); }
+@font-face { font-family: "Share Tech Mono"; font-display: swap; src: url(/apps/sigil-maker/fonts/sharetech) format("woff2"); }
+
+/* the same tokens as %vantage. in its window it sets --acc and friends on <html> */
+:root {
+  --acc: #8be9fd; --acc-rgb: 139, 233, 253;
+  --text: #eaeaea; --text2: #9aafba; --dim: #5f8a99; --faint: #3b5560;
+  --ok: #50fa7b; --warn: #ffb86c; --bad: #ff5555; --violet: #bd93f9; --rk: 1;
+  --bg: #000; --solid: #05090b; --glass: rgba(2, 5, 7, .82);
+  --sans: "JetBrains Mono", "Fira Mono", Menlo, Consolas, monospace; --mono: var(--sans);
+  --head: "Share Tech Mono", "JetBrains Mono", ui-monospace, monospace;
+}
+html.light {
+  --acc: #0b6f86; --acc-rgb: 11, 111, 134; --text: #131b20; --text2: #3f545e; --dim: #54707c; --faint: #7d929b;
+  --ok: #0b7a33; --warn: #9a5200; --bad: #c42b2b; --violet: #6b41c4;
+  --bg: #e9eef1; --solid: #f7fafb; --glass: rgba(252, 253, 254, .92);
+}
+:root {
+  --line: rgba(var(--acc-rgb), .14); --line2: rgba(var(--acc-rgb), .3); --tint: rgba(var(--acc-rgb), .05); --tint2: rgba(var(--acc-rgb), .11);
+  --panel: rgba(var(--acc-rgb), .035);
+  --off: color-mix(in srgb, var(--dim) 62%, var(--bg)); --stale: color-mix(in srgb, var(--ok) 45%, var(--bg)); --none: var(--faint);
+  --sky: var(--bg); --sky-line: rgba(var(--acc-rgb), .17);
+  --r-box: calc(8px * var(--rk)); --r-ctl: calc(6px * var(--rk)); --r-pill: calc(999px * var(--rk));
+  /* names the older rules below use */
+  --ink: var(--text); --muted: var(--dim); --accent: var(--acc); --live: var(--ok); --dead: var(--off); --unborn: var(--violet);
+}
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 12px/1.4 var(--sans); display: flex; flex-direction: column; overflow: hidden; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; color: inherit; }
+button { background: none; border: 1px solid var(--line2); border-radius: var(--r-ctl); padding: 4px 11px; cursor: pointer; }
+button:hover { border-color: var(--acc); background: var(--tint); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { border-color: var(--acc); color: var(--acc); }
+:focus-visible { outline: 1px solid var(--acc); outline-offset: 1px; }
+input, select { background: transparent; border: 1px solid var(--line2); border-radius: var(--r-ctl); padding: 4px 9px; height: 27px; min-width: 0; }
+input::placeholder { color: var(--faint); }
+input:focus, select:focus { outline: none; border-color: var(--acc); }
+.muted { color: var(--dim); } .err { color: var(--bad); } b.on, i.on { color: var(--ok); font-weight: 500; font-style: normal; } .grow { flex: 1; min-width: 0; }
+.ib { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border-color: transparent; color: var(--dim); }
+.ib:hover, .ib.on { color: var(--acc); } .ib svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.seg { display: inline-flex; gap: 1px; padding: 2px; border: 1px solid var(--line); border-radius: var(--r-box); }
+.seg button { border: 0; border-radius: calc(6px * var(--rk)); padding: 3px 10px; font-size: 11px; color: var(--dim); }
+.seg button:hover { color: var(--text); } .seg button.on { background: var(--tint2); color: var(--acc); }
+.seg button { white-space: nowrap; }
+h1 { font: 400 17px var(--head); margin: 0; white-space: nowrap; }
+header { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-bottom: 1px solid var(--line); flex: none; }
+#who { display: flex; gap: 6px; margin-left: 10px; }
+#ship { width: 250px; } #ship.bad { border-color: var(--bad); }
+#note { color: var(--dim); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #note.bad { color: var(--bad); }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 348px; }
+#stage { position: relative; min-width: 0; min-height: 0; padding: 22px; display: grid; place-items: center; container-type: size; }
+#paper { --ck: color-mix(in srgb, var(--text) 13%, var(--bg)); --cl: color-mix(in srgb, var(--text) 6%, var(--bg));
+  background: repeating-conic-gradient(var(--ck) 0 25%, var(--cl) 0 50%) 0 0 / 20px 20px; overflow: hidden; line-height: 0; box-shadow: 0 0 0 1px var(--line2);
+  width: min(100cqw, 100cqh * var(--ar, 1)); aspect-ratio: var(--ar, 1); }
+#view { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; } #view:active { cursor: grabbing; }
+#grab { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); background: var(--glass); }
+#drop { position: absolute; inset: 10px; display: grid; place-items: center; border: 1px dashed var(--acc); background: var(--glass); color: var(--acc); font-size: 14px; pointer-events: none; }
+
+#panel { border-left: 1px solid var(--line); overflow-y: auto; padding-bottom: 20px; }
+#panel section { padding: 11px 14px 12px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
+#panel h2 { font: 400 13px var(--head); margin: 0; color: var(--text2); display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.row { display: grid; grid-template-columns: 62px minmax(0, 1fr) 34px; align-items: center; gap: 8px; color: var(--text2); }
+.row output { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+.ink { display: grid; grid-template-columns: 30px 74px minmax(0, 1fr) 34px 28px; align-items: center; gap: 8px; }
+.ink output { text-align: right; font-variant-numeric: tabular-nums; }
+.two { display: flex; gap: 8px; align-items: center; }
+input[type=color] { width: 30px; height: 27px; padding: 2px; cursor: pointer; } input[type=color]::-webkit-color-swatch-wrapper { padding: 0; } input[type=color]::-webkit-color-swatch { border: 0; border-radius: 3px; }
+.hex { width: 74px; padding: 4px 6px; }
+input[type=range] { width: 100%; padding: 0; border: 0; height: 20px; accent-color: var(--acc); margin: 0; }
+#panel .seg { justify-self: start; } #panel h2 .seg { margin-left: auto; }
+.cut { border-color: var(--line); } .cut.on { border-color: var(--acc); background: var(--tint2); }
+#looks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+#looks button { padding: 0 0 4px; border-color: var(--line); font-size: 10px; color: var(--dim); overflow: hidden; }
+#looks button:hover { color: var(--text); border-color: var(--acc); }
+#looks svg { display: block; width: 100%; height: auto; aspect-ratio: 1; margin-bottom: 4px; background: linear-gradient(135deg, #ff7a59, #7b4dff 55%, #19c3c9); }
+#saved { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+#saved div { position: relative; }
+#saved .open { display: block; width: 100%; padding: 3px; border-color: var(--line); font-size: 10px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#saved .open:hover, #saved .now .open { border-color: var(--acc); color: var(--text); }
+#saved img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; margin-bottom: 3px; }
+#saved .del { position: absolute; top: 3px; right: 3px; padding: 0 6px; font-size: 11px; background: var(--solid); opacity: 0; } #saved div:hover .del, .del:focus-visible, #saved .del.sure { opacity: 1; } .del.sure { color: var(--bad); border-color: var(--bad); }
+@media (hover: none) { #saved .del { opacity: 1; } }
+
+@media (max-width: 760px) {
+  header { flex-wrap: wrap; padding: 8px 12px; } h1 { font-size: 16px; } #who { order: 5; width: 100%; margin: 0; } #ship { flex: 1; width: 0; font-size: 16px; height: 32px; } #note { order: 6; flex-basis: 100%; } #note:empty { display: none; }
+  main { grid-template-columns: none; grid-template-rows: 40vh minmax(0, 1fr); } #stage { padding: 10px; } #grab { bottom: 14px; }
+  #panel { border-left: 0; border-top: 1px solid var(--line); padding-bottom: calc(20px + env(safe-area-inset-bottom)); } button, .hex { min-height: 32px; } input[type=range] { height: 28px; }
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sigil Maker</title>
+<link rel="icon" href="/apps/sigil-maker/icon">
+<link rel="stylesheet" href="/apps/sigil-maker/style">
+</head>
+<body>
+<header>
+  <h1>Sigil Maker</h1>
+  <form id="who"><input id="ship" aria-label="Ship name" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" id="mine">Mine</button><button type="button" id="random">Random</button></form>
+  <span id="note" role="status"></span>
+  <span class="grow"></span>
+  <button id="fresh">New</button><button id="copyof" hidden>Save as new</button><button id="save">Save</button>
+</header>
+<main>
+  <section id="stage">
+    <div id="paper"><svg id="view" role="img" aria-label="Your sigil"><g id="vback"></g><g id="vsig"></g></svg></div>
+    <div class="seg" id="grab" role="group" aria-label="Drag moves" hidden><button data-v="sig">Move sigil</button><button data-v="back">Move picture</button></div>
+    <div id="drop" hidden>Drop to use as the background</div>
+  </section>
+  <aside id="panel"></aside>
+</main>
+<input type="file" id="file" accept="image/*" hidden>
+<script src="/apps/sigil-maker/sigil"></script>
+<script src="/apps/sigil-maker/draw"></script>
+<script src="/apps/sigil-maker/app"></script>
+</body>
+</html>
