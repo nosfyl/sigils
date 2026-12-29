@@ -20,7 +20,7 @@
 ::  a design holds its picture, so it is kept as opaque bytes and never parsed
 ::  here. only the small meta is checked, because the list is built from it.
 ::
-/+  default-agent, dbug, server
+/+  default-agent, dbug, server, fresh
 |%
 +$  versioned-state  $%(state-0)
 +$  design   [meta=(unit @t) body=octs]
@@ -54,7 +54,9 @@
   ::  only our own eyre may say that a request is logged in
   ::
   ?>  |(!authenticated.req =(src our):bowl)
-  =/  give  (cury give-simple-payload:app:server eyre-id)
+  =/  give
+    |=  p=simple-payload:http
+    (give-simple-payload:app:server eyre-id (~(send fresh bowl req) p))
   =/  full=(list @t)  site:(parse-request-line:server url.request.req)
   =/  pub=?  ?=([%sigils *] full)
   ?.  |(pub authenticated.req)
