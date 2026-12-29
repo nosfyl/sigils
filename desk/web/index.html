@@ -1,15 +1,16 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-base="@B" data-host="@S" data-public="@P">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sigil Maker</title>
-<link rel="icon" href="/apps/sigil-maker/icon">
-<link rel="stylesheet" href="/apps/sigil-maker/style">
+<title>Sigils</title>
+@H
+<link rel="icon" href="@B/icon">
+<link rel="stylesheet" href="@B/style">
 </head>
 <body>
 <header>
-  <h1>Sigil Maker</h1>
+  <h1>Sigils</h1>
   <form id="who"><input id="ship" aria-label="Ship name" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" id="mine">Mine</button><button type="button" id="random">Random</button></form>
   <span id="note" role="status"></span>
   <span class="grow"></span>
@@ -24,8 +25,8 @@
   <aside id="panel"></aside>
 </main>
 <input type="file" id="file" accept="image/*" hidden>
-<script src="/apps/sigil-maker/sigil"></script>
-<script src="/apps/sigil-maker/draw"></script>
-<script src="/apps/sigil-maker/app"></script>
+<script src="@B/sigil"></script>
+<script src="@B/draw"></script>
+<script src="@B/app"></script>
 </body>
 </html>

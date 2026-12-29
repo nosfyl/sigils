@@ -1,5 +1,5 @@
-@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; src: url(/apps/sigil-maker/fonts/jetbrains) format("woff2"); }
-@font-face { font-family: "Share Tech Mono"; font-display: swap; src: url(/apps/sigil-maker/fonts/sharetech) format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; src: url(fonts/jetbrains) format("woff2"); }
+@font-face { font-family: "Share Tech Mono"; font-display: swap; src: url(fonts/sharetech) format("woff2"); }
 
 /* the same tokens as %vantage. in its window it sets --acc and friends on <html> */
 :root {
@@ -72,6 +72,7 @@ input[type=color] { width: 30px; height: 27px; padding: 2px; cursor: pointer; } 
 input[type=range] { width: 100%; padding: 0; border: 0; height: 20px; accent-color: var(--acc); margin: 0; }
 #panel .seg { justify-self: start; } #panel h2 .seg { margin-left: auto; }
 .cut { border-color: var(--line); } .cut.on { border-color: var(--acc); background: var(--tint2); }
+.two .ell { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--acc); }
 #looks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 #looks button { padding: 0 0 4px; border-color: var(--line); font-size: 10px; color: var(--dim); overflow: hidden; }
 #looks button:hover { color: var(--text); border-color: var(--acc); }

@@ -1,4 +1,8 @@
-# %sigil-maker
+# %sigils
+
+```
+|install ~nosfyl %sigils
+```
 
 Make sigils for any Urbit ship, with parts you can cut clean through and your own background behind them.
 
@@ -9,13 +13,15 @@ Make sigils for any Urbit ship, with parts you can cut clean through and your ow
 - **Background:** nothing (transparent), a colour, a fade, or your own picture: choose, drop or paste one, then move, zoom, blur or darken it.
 - **Canvas:** square, wide or tall, with corners up to a full circle.
 - **Export:** PNG up to 4096 px, SVG, or copy.
+- **Profile picture:** use a design as your ship's Tlon profile picture, and put the old one back. Open Sigils at your ship's public https address for this, since other ships fetch the picture from there.
+- **Public page:** off by default. Turn it on and anyone can make sigils at `/sigils` on your ship, without a login. They can't save to your ship or see your designs. Vantage can add it to your visitor page.
 - **Saved designs** are kept on your ship, picture included. Pictures are scaled to 2400 px at most.
 
 ## Development
 
-`./dev.sh <pier-dir> <tmux-session>` copies `desk/` into a mounted `%sigil-maker` desk and commits it. The first time, run `|new-desk %sigil-maker`, `|mount %sigil-maker`, then `|install our %sigil-maker`.
+`./dev.sh <pier-dir> <tmux-session>` copies `desk/` into a mounted `%sigils` desk and commits it. The first time, run `|new-desk %sigils`, `|mount %sigils`, then `|install our %sigils`.
 
-`desk/web/draw.js` turns a design into SVG or a canvas, `app.js` is the page, and `app/sigil-maker.hoon` serves it and stores designs.
+`desk/web/draw.js` turns a design into SVG or a canvas, `app.js` is the page, and `app/sigils.hoon` serves it and stores designs.
 
 ## License
 

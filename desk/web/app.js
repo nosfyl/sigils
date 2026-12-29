@@ -1,5 +1,9 @@
 'use strict';
-const API = '/apps/sigil-maker/api/';
+// the same page twice: /apps/sigils for the owner, /sigils for anyone when it's
+// open. visitors get the maker and nothing that lives on the ship
+const ROOT = document.documentElement.dataset, HOST = ROOT.host, VISITOR = ROOT.base === '/sigils';
+const API = '/apps/sigils/api/', KEEP = VISITOR ? 'sigils-visitor' : 'sigils';
+let open = ROOT.public === 'yes';
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -35,7 +39,8 @@ $('#panel').innerHTML = `
   <div data-show="pic">${range('back.zoom', 'Zoom', 20, 500, '%')}${range('back.blur', 'Blur', 0, 60)}${range('back.dim', 'Darken', 0, 90, '%')}</div></section>
 <section><h2>Placement <button id="centre" style="margin-left:auto">Centre</button></h2>${range('sig.size', 'Size', 10, 150, '%')}${range('sig.rot', 'Turn', -180, 180, '°')}</section>
 <section><h2>Canvas ${seg('frame', [['square', 'Square'], ['wide', 'Wide'], ['phone', 'Tall']], 'Canvas')}</h2>${range('corner', 'Corners', 0, 50, '%')}</section>
-<section><h2>Export ${`<select id="px" aria-label="Longest side">${[256, 512, 1024, 2048, 4096].map((n) => `<option${n === 1024 ? ' selected' : ''} value="${n}">${n} px</option>`).join('')}</select>`}</h2><div class="two"><button class="primary" id="png">Download PNG</button><button id="svg">SVG</button><button id="clip">Copy</button></div></section>
+<section><h2>Export ${`<select id="px" aria-label="Longest side">${[256, 512, 1024, 2048, 4096].map((n) => `<option${n === 1024 ? ' selected' : ''} value="${n}">${n} px</option>`).join('')}</select>`}</h2><div class="two"><button class="primary" id="png">Download PNG</button><button id="svg">SVG</button><button id="clip">Copy</button></div>${VISITOR ? '' : `<div class="two"><button id="face">Use as profile picture</button><button id="unface" hidden>Put the old one back</button></div>`}</section>
+${VISITOR ? '' : `<section><h2>Public page <div class="seg" role="group" aria-label="Public page" id="pub"><button data-v="no">Off</button><button data-v="yes">On</button></div></h2><div class="two" id="publink" hidden><a href="/sigils" target="_blank" class="ell"></a><button id="pubcopy">Copy link</button></div></section>`}
 <section id="savedbox" hidden><h2>Saved</h2><div id="saved"></div></section>`;
 
 const at = (k) => k.split('.').reduce((o, p) => o[p], D);
@@ -56,6 +61,7 @@ function syncPanel() {
   $('#grab').hidden = !hasPic(D); if (!hasPic(D)) grab = 'sig';
   for (const b of $('#grab').children) { b.classList.toggle('on', b.dataset.v === grab); b.setAttribute('aria-pressed', b.dataset.v === grab); }
   $('#copyof').hidden = !openId;
+  if (!VISITOR) syncShare();
 }
 
 // ---------------------------------------------------------------- drawing
@@ -129,6 +135,8 @@ panel.addEventListener('click', (e) => {
   else if (b.id === 'choose') $('#file').click();
   else if (b.id === 'centre') { Object.assign(D.sig, { x: 0, y: 0, rot: 0 }); changed(); }
   else if (b.id === 'png') exportPng(); else if (b.id === 'svg') exportSvg(); else if (b.id === 'clip') copyPng();
+  else if (b.id === 'face') setFace(); else if (b.id === 'unface') putBack();
+  else if (b.closest('#pub')) setPublic(b.dataset.v === 'yes'); else if (b.id === 'pubcopy') copyLink();
   else if (b.dataset.open) openSaved(b.dataset.open); else if (b.dataset.del) removeSaved(b);
 });
 
@@ -206,6 +214,49 @@ function exportSvg() { download(new Blob([fullSvg(D, ship.syl, pic ? pic.src : '
 async function copyPng() { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob() })]); say('Copied', false, true); } catch (e) { say('Couldn’t copy: ' + e.message, true); } }
 if (!navigator.clipboard || !window.ClipboardItem) $('#clip').hidden = true;   // browsers only allow it over https
 
+// ---------------------------------------------------------------- sharing
+function syncShare() {
+  for (const b of $('#pub').children) { const on = (b.dataset.v === 'yes') === open; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+  $('#publink').hidden = !open; $('#publink a').textContent = location.host + '/sigils';
+  $('#pubcopy').hidden = !navigator.clipboard; $('#unface').hidden = !oldFace();
+}
+async function setPublic(on) { try { await call('public/' + (on ? 'on' : 'off'), 'POST'); open = on; syncPanel(); } catch (e) { say(e.message, true); } }
+async function copyLink() { try { await navigator.clipboard.writeText(location.origin + '/sigils'); say('Copied', false, true); } catch (e) { say('Couldn’t copy: ' + e.message, true); } }
+
+// other ships fetch the picture from this address, so it has to be one they can reach
+const reachable = () => location.protocol === 'https:' && /\.[a-z]{2,}$/i.test(location.hostname) && !/\.(local|lan|home|internal|localhost|ts\.net)$/i.test(location.hostname);
+const oldFace = () => { try { return JSON.parse(localStorage.getItem('sigils-old-face')); } catch { return null; } };
+async function avatarNow() {
+  const r = await fetch('/~/scry/contacts/v1/self.json'); if (!r.ok) throw new Error('Your ship has no Tlon profile. Install %groups first');
+  return (await r.json()).avatar?.value || null;
+}
+// change only the picture; %contacts leaves the rest of the profile alone
+async function setAvatar(url) {
+  const r = await fetch('/~/channel/sigils-' + Date.now(), { method: 'PUT', body: JSON.stringify([
+    { id: 1, action: 'poke', ship: HOST.slice(1), app: 'contacts', mark: 'contact-action-1', json: { self: { avatar: url ? { type: 'look', value: url } : null } } },
+    { id: 2, action: 'delete' }]) });
+  if (!r.ok) throw new Error('The ship didn’t take that (' + r.status + ')');
+  for (let i = 0; i < 20; i++) { if (await avatarNow() === url) return; await new Promise((ok) => setTimeout(ok, 250)); }
+  throw new Error('Your profile didn’t change. Try again');
+}
+async function faceBlob() {   // 512 px, the middle square
+  const [W, H] = FRAMES[D.frame], side = 512, big = await toCanvas(D, ship.syl, pic, Math.round(side * Math.max(W, H) / Math.min(W, H)));
+  const cv = document.createElement('canvas'); cv.width = cv.height = side;
+  const x = cv.getContext('2d'); x.drawImage(big, (side - big.width) / 2, (side - big.height) / 2);
+  const p = x.getImageData(0, 0, side, side).data; let clear = false; for (let i = 3; i < p.length; i += 4) if (p[i] < 250) { clear = true; break; }
+  return new Promise((ok) => cv.toBlob(ok, clear ? 'image/png' : 'image/jpeg', .92));
+}
+async function withFace(f) { const bs = [$('#face'), $('#unface')]; bs.forEach((b) => { b.disabled = true; }); try { await f(); } catch (e) { say(e.message, true); } bs.forEach((b) => { b.disabled = false; }); syncPanel(); }
+const setFace = () => withFace(async () => {
+  if (!reachable()) throw new Error('Open Sigils at your ship’s public https address to do this');
+  const was = await avatarNow(), mine = location.origin + '/sigils/me/';
+  const blob = await faceBlob(), r = await fetch(API + 'face', { method: 'POST', headers: { 'content-type': blob.type }, body: blob });
+  if (!r.ok) throw new Error('The ship didn’t take that (' + r.status + ')');
+  if (!was?.startsWith(mine)) localStorage.setItem('sigils-old-face', JSON.stringify({ url: was }));
+  await setAvatar(mine + Date.now().toString(36)); say('That’s your profile picture now', false, true);
+});
+const putBack = () => withFace(async () => { await setAvatar(oldFace().url); localStorage.removeItem('sigils-old-face'); await call('face', 'DELETE'); say('Your old picture is back', false, true); });
+
 // ---------------------------------------------------------------- saved on the ship
 async function call(path, method = 'GET', body) {
   const r = await fetch(API + path, { method, body });
@@ -231,7 +282,7 @@ function listSaved() {
   $('#savedbox').hidden = !saved.length;
   $('#saved').innerHTML = saved.map((s) => `<div class="${s.id === openId ? 'now' : ''}"><button class="open" data-open="${esc(s.id)}" title="${esc(s.ship)}"><img src="${esc(s.thumb)}" alt="">${esc(s.ship)}</button><button class="del" data-del="${esc(s.id)}" aria-label="Delete ${esc(s.ship)}">✕</button></div>`).join('');
 }
-const okToLeave = () => !dirty || confirm('Your changes aren’t saved. Leave them behind?');
+const okToLeave = () => VISITOR || !dirty || confirm('Your changes aren’t saved. Leave them behind?');
 // lay a stored design over the defaults, so older ones still open when options are added
 const over = (base, o) => { const r = clone(base); for (const k in r) if (o && o[k] !== undefined) r[k] = r[k] && typeof r[k] === 'object' ? over(r[k], o[k]) : o[k]; return r; };
 async function wearDesign(d, src) {
@@ -252,9 +303,9 @@ $('#fresh').onclick = () => { if (!okToLeave()) return; const s = D.ship; D = cl
 // ---------------------------------------------------------------- the draft, kept in this browser
 let draftTimer;
 function keepDraft() { clearTimeout(draftTimer); draftTimer = setTimeout(writeDraft, 300); }
-function writeDraft() { try { localStorage.setItem('sigil-maker-draft', JSON.stringify({ d: D, openId, dirty })); } catch {} }
+function writeDraft() { try { localStorage.setItem(KEEP + '-draft', JSON.stringify({ d: D, openId, dirty })); } catch {} }
 addEventListener('pagehide', writeDraft);
-const db = () => new Promise((ok, no) => { const r = indexedDB.open('sigil-maker', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const db = () => new Promise((ok, no) => { const r = indexedDB.open(KEEP, 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 async function keepPic() { try { const s = (await db()).transaction('k', 'readwrite').objectStore('k'); if (pic) s.put(pic.src, 'pic'); else s.delete('pic'); } catch {} }
 const draftPic = async () => { try { const s = (await db()).transaction('k').objectStore('k'); return await new Promise((ok) => { const r = s.get('pic'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); } catch { return null; } };
 
@@ -263,12 +314,13 @@ function look(m) { const root = document.documentElement; root.classList.toggle(
 addEventListener('message', (e) => { if (parent !== window && e.source === parent && e.origin === location.origin && e.data?.vantage === 'theme' && e.data.vars) look(e.data); });
 if (parent !== window) parent.postMessage({ vantage: 'app', can: ['theme'] }, location.origin);
 
+if (VISITOR) $('#save').hidden = true;
 (async () => {
-  const [who, list, src] = await Promise.all([fetch('/~/name').then((r) => r.text()).catch(() => ''), call('designs').then((r) => r.json()).catch((e) => { say(e.message, true); return []; }), draftPic()]);
-  me = readShip(who).name || ''; $('#mine').hidden = !me;
+  const [who, list, src] = await Promise.all([fetch('/~/name').then((r) => r.text()).catch(() => ''), VISITOR ? [] : call('designs').then((r) => r.json()).catch((e) => { say(e.message, true); return []; }), draftPic()]);
+  const w = readShip(who); me = w.name && w.kind !== 'comet' || !VISITOR ? w.name || '' : ''; $('#mine').hidden = !me;
   saved = list.sort((a, b) => b.at - a.at);
-  let kept; try { kept = JSON.parse(localStorage.getItem('sigil-maker-draft')); } catch {}
+  let kept; try { kept = JSON.parse(localStorage.getItem(KEEP + '-draft')); } catch {}
   if (kept?.d && !readShip(kept.d.ship || '').error) { await wearDesign(kept.d, src).catch(() => wearDesign(kept.d)); dirty = !!kept.dirty; openId = saved.some((s) => s.id === kept.openId) ? kept.openId : null; }
-  else { D.ship = me || '~zod'; ship = readShip(D.ship); $('#ship').value = D.ship; }
+  else { D.ship = me || HOST; ship = readShip(D.ship); $('#ship').value = D.ship; }
   listSaved(); draw();
 })();

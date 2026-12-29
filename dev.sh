@@ -3,6 +3,6 @@
 set -euo pipefail
 PIER=${1:-$HOME/urbit-dev/devcomet}
 SESSION=${2:-devcomet}
-rsync -a --delete "$(dirname "$0")/desk/" "$PIER/sigil-maker/"
-tmux send-keys -t "$SESSION" C-u '|commit %sigil-maker' Enter
+rsync -a --delete "$(dirname "$0")/desk/" "$PIER/sigils/"
+tmux send-keys -t "$SESSION" C-u '|commit %sigils' Enter
 echo "committed; watch with: tmux attach -t $SESSION"
