@@ -65,6 +65,7 @@
     ?:  ?=([%sigils *] full)     t.full
     ?:  ?=([%apps %sigils *] full)  t.t.full
     /nowhere
+  =?  site  ?=([%$ ~] site)  ~  ::  /apps/sigils/ is the front page too (Glurff asks for it)
   =/  base=path  /(scot %p our.bowl)/[q.byk.bowl]/(scot %da now.bowl)
   =/  file
     |=  =path
